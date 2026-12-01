@@ -80,10 +80,12 @@ class Game: #defining the class game
         self.load_data('level1.txt') #also sets up tilemap and sound track
         print(self.map.data)
         self.all_sprites = pg.sprite.Group()
+        self.all_player = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_mobs = pg.sprite.Group()
         self.all_coins = pg.sprite.Group()
         self.all_particles = pg.sprite.Group()
+        self.all_lava = pg.sprite.Group()
         # self.wall = Wall(self,2,0)
         # self.mob = Mob(self,5,0)
         # self.coin = Coin(self,2,0)
@@ -99,6 +101,8 @@ class Game: #defining the class game
                     Mob(self, col, row)
                 if tile == 'C':
                     Coin(self,col,row)
+                if tile == 'L':
+                    Lava(self,col,row)
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == 'P':
@@ -116,7 +120,7 @@ class Game: #defining the class game
     
 
     def events(self): #handles all the user input
-         for event in pg.event.get():
+        for event in pg.event.get():
             if event.type == pg.QUIT:
                 #file handling through writing, reading, appending, etc.  
                 if self.score > self.highscore:
@@ -124,7 +128,7 @@ class Game: #defining the class game
                         f.write(str(self.score))
                 if self.playing:
                     self.playing =False
-                self.running = False
+                self.running = False       
                 
             
     def draw_text(self, text, size, color, x,y): #handles text to the game 

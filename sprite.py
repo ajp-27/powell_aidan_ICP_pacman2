@@ -42,7 +42,7 @@ def collide_with_walls(sprite, group, dir): #defines what happens when player co
            
 class player (Sprite): #creating the class player
     def __init__(self, game, x,y): #creating properties/attributes for the class
-        self.groups = game.all_sprites 
+        self.groups = game.all_sprites, game.all_player
         Sprite.__init__(self, self.groups)
         self.game = game
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
@@ -160,6 +160,9 @@ class player (Sprite): #creating the class player
             self.coins += 1
             self.game.pickup_snd.play()
             self.game.score += 1
+            
+            
+            
 
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self,self.game.all_walls, 'x')
@@ -183,6 +186,27 @@ class Wall (Sprite): #defines class wall
         self.rect.x = self.x 
         self.rect.y = self.y
         print("wall initialized")
+
+class Lava (Sprite): #defines class wall
+    def __init__(self,game,x,y): #attributes to the wall
+        self.groups = game.all_sprites, game.all_lava
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image.fill(ORANGE)
+        self.rect = self.image.get_rect()
+        self.vx,self.vy = 0,0
+        self.x = x*TILESIZE
+        self.y = y*TILESIZE
+        self.rect.x = self.x 
+        self.rect.y = self.y
+
+    def update(self):
+        hits = pg.sprite.spritecollide(self, self.game.all_player, True)
+        if hits:
+            for i in range(25):
+                p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+
 
 class Particle (Sprite): #defines the class particles
     def __init__(self,game,x,y): #adds attributes to the particle
@@ -301,17 +325,6 @@ class Mob (Sprite): #defines mob sprite
         else:
             self.dir = "left"
 
-    # def behavior(self):
-    #     self.vel.x = self.speed
-    #     hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-    #     if hits and not self.hit_wall and self.speed == self.speed:
-    #         self.hit_wall = True
-    #         self.speed *= -1
-    #         print("can flip")
-    #     else:
-    #         self.hit_wall = False
-    #         print("cannot flip")
-                
 
 
     def update(self): #makes changes to the mob when running the code
@@ -325,6 +338,11 @@ class Mob (Sprite): #defines mob sprite
         # self.rect.center = self.pos
         self.pos += self.vel + 0.5 * self.acc
 
+        hits = pg.sprite.spritecollide(self, self.game.all_player, True)
+        if hits:
+            for i in range(25):
+                p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+
 
         self.hit_rect.centerx = self.pos.x
         if collide_with_walls(self,self.game.all_walls, 'x'):
@@ -334,3 +352,4 @@ class Mob (Sprite): #defines mob sprite
         
 
         self.rect.center = self.hit_rect.center
+
