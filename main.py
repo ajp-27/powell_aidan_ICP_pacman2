@@ -33,6 +33,7 @@ from os import path       #import the pygame into the code
 from settings import *    #have the other blocks of code be imported here so we can use them
 from sprite import*       #imports code from sprite and utils into main
 from utils import * 
+import sys
 
 class Game: #defining the class game
     def __init__(self): #runs first and are the processors of the class game 
@@ -41,8 +42,8 @@ class Game: #defining the class game
           self.screen = pg.display.set_mode((WIDTH , HEIGHT))
           print("game initialize...")
           pg.display.set_caption(TITLE)
-          self.running = True
-          self.playing = True
+        #   self.running = True
+        #   self.playing = True
           self.clock = pg.time.Clock()
           self.score = 0
           self.highscore = 0
@@ -116,7 +117,7 @@ class Game: #defining the class game
             self.dt = self.clock.tick(FPS)/ 1000
             self.events()
             self.update()
-            self.draw()
+            self.draw() 
     
 
     def events(self): #handles all the user input
@@ -128,7 +129,10 @@ class Game: #defining the class game
                         f.write(str(self.score))
                 if self.playing:
                     self.playing =False
-                self.running = False       
+                self.running = False   
+            if event.type == pg.KEYDOWN:
+                if event.key==pg.K_SPACE:
+                    g.playing = False   
                 
             
     def draw_text(self, text, size, color, x,y): #handles text to the game 
@@ -153,10 +157,43 @@ class Game: #defining the class game
         self.draw_text(f"High Score:{self.highscore}", 24, WHITE, WIDTH/2, HEIGHT/12)
         pg.display.flip()
 
+    def show_start_screen(self):
+        # add music for start screen here...
+        self.screen.fill(BLACK)
+        self.draw_text("THE BEST GAME EVAH!", 48, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+        pg.display.flip()
+        self.wait_for_key()
+
+    def show_go_screen(self):
+        self.screen.fill(BLACK)
+        self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
+        self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+        pg.display.flip()
+        self.wait_for_key()
+
+    def wait_for_key(self):
+        pg.event.wait()
+        waiting = True
+        while waiting:
+            self.clock.tick(FPS)
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    waiting = False
+                    self.quit()
+                if event.type == pg.KEYUP:
+                    waiting = False
+    
+    def quit(self):
+        pg.quit()
+        # sys.exit()
 
 if __name__=="__main__":
     g= Game() #instantiated the Game Class (Called for the game class)
 
-while g.running: #calls the new() and run()
+g.show_start_screen()
+
+while True: #calls the new() and run()
     g.new() 
     g.run()   
+    g.show_go_screen()
