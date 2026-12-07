@@ -206,6 +206,7 @@ class Lava (Sprite): #defines class wall
         if hits:
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+            self.game.pp += 1
 
 
 class Particle (Sprite): #defines the class particles
@@ -342,6 +343,7 @@ class Mob (Sprite): #defines mob sprite
         if hits:
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+            self.game.pp += 1
 
 
         self.hit_rect.centerx = self.pos.x

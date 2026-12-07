@@ -7,6 +7,7 @@
 #What is init?
 #What is pass?
 
+
 #Data types: boolean, JSON, strings, 
 #Input (events): Keyboard, mouse, right click, voice, 
 # power button, eye tracking, camera, gyroscoping, electrostatic, location, volume, 
@@ -25,6 +26,8 @@
 #FEEDBACK: player resets to nearest checkpoint after dying, keys make it go up down right left, 
 
 #FREEDOM: hop onto other platforms, make it to the end
+
+#sprite (self.game.) --> main: events
 
 ''''''
 
@@ -47,6 +50,8 @@ class Game: #defining the class game
           self.clock = pg.time.Clock()
           self.score = 0
           self.highscore = 0
+          self.pp = 0
+          self.levels = ["level1.txt", "level2.txt", "level3.txt"]
 
 
     def load_data(self,map): #makes images, sounds, text, file handling available
@@ -78,7 +83,7 @@ class Game: #defining the class game
                 print("high score not read")
 
     def new(self): # instantiating sprite groups (adding and positioning the sprites)
-        self.load_data('level1.txt') #also sets up tilemap and sound track
+        self.load_data(self.levels[0]) #also sets up tilemap and sound track
         print(self.map.data)
         self.all_sprites = pg.sprite.Group()
         self.all_player = pg.sprite.Group()
@@ -109,7 +114,9 @@ class Game: #defining the class game
                 if tile == 'P':
                     self.player = player(self,col, row)
        # pg.mixer.music.load(path.join(self.snd_dir, "audio_Juhani Junkala_Stage 1.ogg"))
-        #pg.mixer.music.play(loops=-1)
+        #pg.mixer.music.play(loops=-1) 
+
+        
 
     def run(self): #CORE of the game loop 
         self.playing= True
@@ -119,6 +126,7 @@ class Game: #defining the class game
             self.update()
             self.draw() 
     
+
 
     def events(self): #handles all the user input
         for event in pg.event.get():
@@ -131,8 +139,11 @@ class Game: #defining the class game
                     self.playing =False
                 self.running = False   
             if event.type == pg.KEYDOWN:
-                if event.key==pg.K_SPACE:
-                    g.playing = False   
+                if event.key==pg.K_r:
+                    g.playing = False
+            if self.pp%2 != 0:
+                g.playing = False
+                self.pp+= 1
                 
             
     def draw_text(self, text, size, color, x,y): #handles text to the game 
@@ -183,6 +194,9 @@ class Game: #defining the class game
                     self.quit()
                 if event.type == pg.KEYUP:
                     waiting = False
+
+                    
+
     
     def quit(self):
         pg.quit()
