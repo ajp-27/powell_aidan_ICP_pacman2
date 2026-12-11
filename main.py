@@ -93,6 +93,7 @@ class Game: #defining the class game
         self.all_particles = pg.sprite.Group()
         self.all_lava = pg.sprite.Group()
         self.all_checkpoints = pg.sprite.Group()
+        self.all_big = pg.sprite.Group()
     
 
         for row, tiles in enumerate(self.map.data):
@@ -107,6 +108,8 @@ class Game: #defining the class game
                     Lava(self,col,row)
                 if tile == 'F':
                     Checkpoint(self,col,row)
+                if tile == 'B':
+                    Big(self, col, row)
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == 'P':
