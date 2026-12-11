@@ -154,15 +154,15 @@ class player (Sprite): #creating the class player
         # self.pos += self.vel * self.game.dt + 0.5 * self.acc
         # self.pos += self.vel * self.game.dt
         hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
-        if hits:
+        if hits: #coins
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.coins += 1
             self.game.pickup_snd.play()
             self.game.score += 1
-            
-            
-            
+
+        if pg.sprite.spritecollide(self, self.game.all_checkpoints, True): #checkpoint
+            self.game.next_level()   
 
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self,self.game.all_walls, 'x')
@@ -185,7 +185,7 @@ class Wall (Sprite): #defines class wall
         self.y = y*TILESIZE
         self.rect.x = self.x 
         self.rect.y = self.y
-        print("wall initialized")
+        
 
 class Lava (Sprite): #defines class wall
     def __init__(self,game,x,y): #attributes to the wall
@@ -207,6 +207,20 @@ class Lava (Sprite): #defines class wall
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.game.pp += 1
+
+class Checkpoint (Sprite): #defines class wall
+    def __init__(self,game,x,y): #attributes to the wall
+        self.groups = game.all_sprites, game.all_checkpoints
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image.fill(BLUE)
+        self.rect = self.image.get_rect()
+        self.vx,self.vy = 0,0
+        self.x = x*TILESIZE
+        self.y = y*TILESIZE
+        self.rect.x = self.x 
+        self.rect.y = self.y
 
 
 class Particle (Sprite): #defines the class particles

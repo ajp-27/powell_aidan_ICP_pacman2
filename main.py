@@ -45,16 +45,16 @@ class Game: #defining the class game
           self.screen = pg.display.set_mode((WIDTH , HEIGHT))
           print("game initialize...")
           pg.display.set_caption(TITLE)
-        #   self.running = True
-        #   self.playing = True
+          self.running = True
+          self.playing = True
           self.clock = pg.time.Clock()
           self.score = 0
           self.highscore = 0
           self.pp = 0
+          self.level = 0
           self.levels = ["level1.txt", "level2.txt", "level3.txt"]
 
-
-    def load_data(self,map): #makes images, sounds, text, file handling available
+    def load_data(self): #makes images, sounds, text, file handling available
         self.game_dir = path.dirname(__file__)
         self.game_save_file = path.join(self.game_dir, "highscore.txt")
         self.img_dir = path.join(self.game_dir, 'images')
@@ -64,7 +64,7 @@ class Game: #defining the class game
         self.jump_sound = pg.mixer.Sound(path.join(self.snd_dir, 'Jump33.wav'))
 
 
-        self.map = Map(path.join(self.game_dir, map))
+        self.map = Map(path.join(self.game_dir, self.levels[self.level]))
         
         try: 
             with open(self.game_save_file, "x", encoding="utf-8") as file:
@@ -83,7 +83,7 @@ class Game: #defining the class game
                 print("high score not read")
 
     def new(self): # instantiating sprite groups (adding and positioning the sprites)
-        self.load_data(self.levels[0]) #also sets up tilemap and sound track
+        self.load_data() #also sets up tilemap and sound track
         print(self.map.data)
         self.all_sprites = pg.sprite.Group()
         self.all_player = pg.sprite.Group()
@@ -92,12 +92,8 @@ class Game: #defining the class game
         self.all_coins = pg.sprite.Group()
         self.all_particles = pg.sprite.Group()
         self.all_lava = pg.sprite.Group()
-        # self.wall = Wall(self,2,0)
-        # self.mob = Mob(self,5,0)
-        # self.coin = Coin(self,2,0)
-        print(type(self.all_sprites))
-        # self.all_sprites.add(self.player)
-        # self.all_sprites.add(self.walls)
+        self.all_checkpoints = pg.sprite.Group()
+    
 
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
@@ -109,6 +105,8 @@ class Game: #defining the class game
                     Coin(self,col,row)
                 if tile == 'L':
                     Lava(self,col,row)
+                if tile == 'F':
+                    Checkpoint(self,col,row)
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == 'P':
@@ -116,7 +114,11 @@ class Game: #defining the class game
        # pg.mixer.music.load(path.join(self.snd_dir, "audio_Juhani Junkala_Stage 1.ogg"))
         #pg.mixer.music.play(loops=-1) 
 
-        
+    def next_level(self):
+        self.level += 1
+        if self.level >= len(self.levels):
+            self.level = 0          
+        self.new()  
 
     def run(self): #CORE of the game loop 
         self.playing= True
@@ -145,6 +147,7 @@ class Game: #defining the class game
                 g.playing = False
                 self.pp+= 1
                 
+                
             
     def draw_text(self, text, size, color, x,y): #handles text to the game 
         font_name = pg.font.match_font('arial')
@@ -155,17 +158,19 @@ class Game: #defining the class game
         self.screen.blit(text_surface, text_rect)
 
     def update(self):
-       self.all_sprites.update()
+        self.all_sprites.update()
+        if pg.sprite.spritecollide(self.player, self.all_checkpoints, True):
+            self.next_level()
        
     def draw(self): #writes in text in the game
         #The order matters: The bottom layers of the game are the ones that need to be drawn first
         #Last(text) should be on top of everything
         self.screen.fill(CYAN)
         self.all_sprites.draw(self.screen)
-        self.draw_text("Frames per second: " +str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
-        self.draw_text(f"Coins:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
-        self.draw_text(f"Score:{self.score}", 34, WHITE, WIDTH/2, HEIGHT/8)
-        self.draw_text(f"High Score:{self.highscore}", 24, WHITE, WIDTH/2, HEIGHT/12)
+        # self.draw_text("Frames per second: " +str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
+        # self.draw_text(f"Coins:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
+        # self.draw_text(f"Score:{self.score}", 34, WHITE, WIDTH/2, HEIGHT/8)
+        # self.draw_text(f"High Score:{self.highscore}", 24, WHITE, WIDTH/2, HEIGHT/12)
         pg.display.flip()
 
     def show_start_screen(self):
@@ -194,8 +199,6 @@ class Game: #defining the class game
                     self.quit()
                 if event.type == pg.KEYUP:
                     waiting = False
-
-                    
 
     
     def quit(self):
