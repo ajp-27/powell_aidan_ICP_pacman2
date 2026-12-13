@@ -27,18 +27,21 @@ def collide_with_walls(sprite, group, dir): #defines what happens when player co
             sprite.vel.x = 0
             sprite.hit_rect.centerx = sprite.pos.x
             return True
-        
-    if dir =='y':
-        hits = pg.sprite.spritecollide(sprite,group, False, collide_hit_rect)
-        if hits: 
+        return False
+    
+    if dir == 'y':
+        hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
+        if hits:
             #this line checks to see if we're to the top of the wall
-            if hits[0].rect.centery > sprite.hit_rect.centery:
+            if sprite.vel.y > 0:
             #reposition the sprite/player to the top side of the wall
-                sprite.pos.y = hits[0].rect.top - sprite.hit_rect.height/2
-            if hits [0].rect.centery < sprite.hit_rect.centery:
+                sprite.pos.y = hits[0].rect.top - sprite.hit_rect.height / 2
+            elif sprite.vel.y < 0:    # rising: bump head on the lowest tile touched
                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2
             sprite.vel.y = 0
             sprite.hit_rect.centery = sprite.pos.y
+            return True
+        return False 
            
 class player (Sprite): #creating the class player
     def __init__(self, game, x,y): #creating properties/attributes for the class
@@ -56,13 +59,13 @@ class player (Sprite): #creating the class player
         self.vel = vec(0,0)
         self.pos = vec(x*TILESIZE,y*TILESIZE)
         self.acc = vec(0,0)
-
         self.last_update = 0 
         self.current_frame = 0
         self.dir = "none"
         self.coins = 0
         self.cofric = -0.1
         self.jumping = False
+        self.key_held = False
         print("player initialized")
         print(self.pos)
 
@@ -80,16 +83,15 @@ class player (Sprite): #creating the class player
         if keys[pg.K_RIGHT] or keys[pg.K_d]:
             #self.vel.x = PLAYER_SPEED
             self.acc.x = PLAYER_ACC
-        if keys[pg.K_DOWN] or keys[pg.K_s]:
-            #self.vel.y = PLAYER_SPEED
-            self.acc.y = PLAYER_ACC
+        # if keys[pg.K_DOWN] or keys[pg.K_s]:
+        #     #self.vel.y = PLAYER_SPEED
+        #     self.acc.y = PLAYER_ACC
         if keys[pg.K_UP] or keys[pg.K_w] or keys[pg.K_SPACE]:
-            self.jump()
-        # if keys[pg.K_UP] or keys[pg.K_w]:
-        #     #self.vel.y = -PLAYER_SPEED
-        #     self.acc.y = -PLAYER_ACC
-        if self.vel.x != 0 and self.vel.y != 0:
-            self.vel *= 0.7071
+            if not self.key_held:
+                self.jump()
+            self.key_held = True
+        else: 
+            self.key_held = False
 
     def animate(self): #animates the sprite player
             # use the time element to get now
@@ -113,8 +115,7 @@ class player (Sprite): #creating the class player
             self.run_frames =  [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
                                 self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
             ]
-    
-        
+      
     def jump(self):
         # works only when player is on a surface
         self.rect.y += 2
@@ -124,7 +125,7 @@ class player (Sprite): #creating the class player
             self.game.jump_sound.play()
             self.jumping = True
             self.vel.y = -PLAYER_JUMP
-            print('On ground')
+            
             
     
     def is_jumping(self): #stops jumping when already moving vertically
@@ -170,6 +171,9 @@ class player (Sprite): #creating the class player
         if collide_with_walls(self, self.game.all_walls, 'y'):
             self.jumping = False
         self.rect.center = self.hit_rect.center
+        if self.jumping:
+            self.peak = min(getattr(self, "peak", 0), self.pos.y)   # track the highest point
+            print("vel", self.vel, "pos.y", round(self.pos.y))
 
 
 class Wall (Sprite): #defines class wall
@@ -316,22 +320,6 @@ class Mob (Sprite): #defines mob sprite
 
     #uses autpcomplete by creating a chase method using pos vectors and obj as a parameter
     
-    # def chase(self, obj):
-    #     if self.pos.x < obj.pos.x:
-    #         self.vel.x = self.speed
-    #         self.dir = "right"
-    #     elif self.pos.x > obj.pos.x:
-    #         self.vel.x = -self.speed
-    #         self.dir = "left"
-    #     else:
-    #         self.vel.x = 0
-
-    #     if self.pos.y < obj.pos.y:
-    #         self.vel.y = self.speed
-    #     elif self.pos.y > obj.pos.y:
-    #         self.vel.y = -self.speed
-    #     else:
-    #         self.vel.y = 0
 
     def behavior(self): #sets up the path mobs have to follow
         self.vel.x = self.speed 
@@ -376,15 +364,15 @@ class Big (Sprite): #defines mob sprite
         self.groups = game.all_sprites, game.all_big
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = pg.Surface((500, 500))
         self.image.fill(RED)
         self.rect = self.image.get_rect()
         self.speed = 2
         self.vel = vec(0,0)
         self.pos = vec(x*TILESIZE, y*TILESIZE)
         self.acc = vec(0,0)
-        self.x = x*TILESIZE
-        self.y = y*TILESIZE
+        self.x = x*500
+        self.y = y*500
         self.rect.x = self.x
         self.rect.y = self.y
         self.last_update = 0 
@@ -419,23 +407,6 @@ class Big (Sprite): #defines mob sprite
 
     #uses autpcomplete by creating a chase method using pos vectors and obj as a parameter
     
-    # def chase(self, obj):
-    #     if self.pos.x < obj.pos.x:
-    #         self.vel.x = self.speed
-    #         self.dir = "right"
-    #     elif self.pos.x > obj.pos.x:
-    #         self.vel.x = -self.speed
-    #         self.dir = "left"
-    #     else:
-    #         self.vel.x = 0
-
-    #     if self.pos.y < obj.pos.y:
-    #         self.vel.y = self.speed
-    #     elif self.pos.y > obj.pos.y:
-    #         self.vel.y = -self.speed
-    #     else:
-    #         self.vel.y = 0
-
     def behavior(self): #sets up the path mobs have to follow
         self.vel.x = self.speed 
         if self.speed == 2:
