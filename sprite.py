@@ -198,12 +198,40 @@ class Lava (Sprite): #defines class wall
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image.fill(ORANGE)
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "Lava.png"))
+        self.load_images()
+        self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE) 
+        self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
         self.vx,self.vy = 0,0
         self.x = x*TILESIZE
         self.y = y*TILESIZE
         self.rect.x = self.x 
         self.rect.y = self.y
+        self.dir = "none"
+
+    def animate(self): #animates the sprite player
+                # use the time element to get now
+        now = pg.time.get_ticks()
+        if self.dir == "none":
+            if now - self.last_update > 350:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                bottom = self.rect.bottom
+                self.image = self.idle_frames[self.current_frame]
+                self.image.set_colorkey(BLACK)
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+            elif self.dir == "right":
+                    pass
+
+    def load_images(self): #moves from one image of player to another image of the player continuously
+        self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
+                            self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
+                                ]
+        self.run_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
+                            self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
+                    ]
 
     def update(self):
         hits = pg.sprite.spritecollide(self, self.game.all_player, True)
@@ -211,6 +239,7 @@ class Lava (Sprite): #defines class wall
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.game.pp += 1
+            self.game.deaths +=1
 
 class Checkpoint (Sprite): #defines class wall
     def __init__(self,game,x,y): #attributes to the wall
@@ -290,7 +319,7 @@ class Mob (Sprite): #defines mob sprite
         self.rect.y = self.y
         self.last_update = 0 
         self.current_frame = 0
-        self.hit_rect = MOB_HIT_RECT
+        self.hit_rect = MOB_HIT_RECT.copy()
         self.cofric = -0.1
         self.dir = "none"
         self.hit_wall = False
@@ -346,6 +375,7 @@ class Mob (Sprite): #defines mob sprite
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.game.pp += 1
+            self.game.deaths +=1
 
 
         self.hit_rect.centerx = self.pos.x
@@ -369,7 +399,6 @@ class Big (Sprite): #defines mob sprite
         self.rect = self.image.get_rect()
         self.speed = 2
         self.vel = vec(0,0)
-        self.pos = vec(x*TILESIZE, y*TILESIZE)
         self.acc = vec(0,0)
         self.x = x*500
         self.y = y*500
@@ -377,10 +406,11 @@ class Big (Sprite): #defines mob sprite
         self.rect.y = self.y
         self.last_update = 0 
         self.current_frame = 0
-        self.hit_rect = MOB_HIT_RECT
+        self.hit_rect = self.rect.copy()  
         self.cofric = -0.1
         self.dir = "none"
         self.hit_wall = False
+        self.pos = vec(x * TILESIZE + 250, y * TILESIZE - 250 + TILESIZE)
 
     # def load_images(self):
     #     self.idle_frames = [self.spritesheet.get_image(64,0,TILESIZE, TILESIZE),
@@ -432,6 +462,7 @@ class Big (Sprite): #defines mob sprite
             for i in range(25):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.game.pp += 1
+            self.game.deaths +=1
 
 
         self.hit_rect.centerx = self.pos.x

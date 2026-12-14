@@ -50,9 +50,15 @@ class Game: #defining the class game
           self.clock = pg.time.Clock()
           self.score = 0
           self.highscore = 0
+          self.deaths = 0
           self.pp = 0
           self.level = 0
-          self.levels = ["level1.txt", "level2.txt", "level3.txt"]
+          self.levels = ["level1.txt", "level2.txt", "level3.txt", "level4.txt"]
+          self.level_text = [
+            "Level 1: Use arrow keys or WASD to move",
+            "Level 2: Avoid the Lava & Mobs",
+            "Level 3: Reach the final checkpoint",
+            ]
 
     def load_data(self): #makes images, sounds, text, file handling available
         self.game_dir = path.dirname(__file__)
@@ -140,12 +146,14 @@ class Game: #defining the class game
                 if self.score > self.highscore:
                     with open(path.join(self.game_dir, self.game_save_file), 'w') as f:
                         f.write(str(self.score))
+                self.deaths += 1
                 if self.playing:
                     self.playing =False
                 self.running = False   
             if event.type == pg.KEYDOWN:
                 if event.key==pg.K_r:
                     g.playing = False
+                    self.deaths +=1
             if self.pp%2 != 0:
                 g.playing = False
                 self.pp+= 1
@@ -153,7 +161,7 @@ class Game: #defining the class game
                 
             
     def draw_text(self, text, size, color, x,y): #handles text to the game 
-        font_name = pg.font.match_font('arial')
+        font_name = pg.font.match_font('FreeSans')
         font = pg.font.Font(font_name, size)
         text_surface = font.render(text, True, color)
         text_rect = text_surface.get_rect()
@@ -170,10 +178,8 @@ class Game: #defining the class game
         #Last(text) should be on top of everything
         self.screen.fill(CYAN)
         self.all_sprites.draw(self.screen)
-        # self.draw_text("Frames per second: " +str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
-        # self.draw_text(f"Coins:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
-        # self.draw_text(f"Score:{self.score}", 34, WHITE, WIDTH/2, HEIGHT/8)
-        # self.draw_text(f"High Score:{self.highscore}", 24, WHITE, WIDTH/2, HEIGHT/12)
+        self.draw_text(f"Deaths: {self.deaths}", 34, BLACK, WIDTH/2, HEIGHT/12)
+        self.draw_text(self.level_text[self.level], 28, BLACK, WIDTH / 2, HEIGHT / 8)
         pg.display.flip()
 
     def show_start_screen(self):
