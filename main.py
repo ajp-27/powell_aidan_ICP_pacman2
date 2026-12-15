@@ -57,7 +57,8 @@ class Game: #defining the class game
           self.level_text = [
             "Level 1: Use arrow keys or WASD to move",
             "Level 2: Avoid the Lava & Mobs",
-            "Level 3: Reach the final checkpoint",
+            "Level 3: LEAP OF FAITH",
+            "Level 4: Raining Mobs"
             ]
 
     def load_data(self): #makes images, sounds, text, file handling available
@@ -100,6 +101,7 @@ class Game: #defining the class game
         self.all_lava = pg.sprite.Group()
         self.all_checkpoints = pg.sprite.Group()
         self.all_big = pg.sprite.Group()
+        self.all_space = pg.sprite.Group()
     
 
         for row, tiles in enumerate(self.map.data):
@@ -116,6 +118,8 @@ class Game: #defining the class game
                     Checkpoint(self,col,row)
                 if tile == 'B':
                     Big(self, col, row)
+                if tile == 'S':
+                    Space(self,col, row)
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == 'P':
@@ -137,8 +141,6 @@ class Game: #defining the class game
             self.update()
             self.draw() 
     
-
-
     def events(self): #handles all the user input
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -157,9 +159,7 @@ class Game: #defining the class game
             if self.pp%2 != 0:
                 g.playing = False
                 self.pp+= 1
-                
-                
-            
+                    
     def draw_text(self, text, size, color, x,y): #handles text to the game 
         font_name = pg.font.match_font('FreeSans')
         font = pg.font.Font(font_name, size)
@@ -209,7 +209,6 @@ class Game: #defining the class game
                 if event.type == pg.KEYUP:
                     waiting = False
 
-    
     def quit(self):
         pg.quit()
         # sys.exit()

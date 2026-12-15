@@ -170,6 +170,10 @@ class player (Sprite): #creating the class player
         self.hit_rect.centery = self.pos.y
         if collide_with_walls(self, self.game.all_walls, 'y'):
             self.jumping = False
+        
+        collide_with_walls(self,self.game.all_space, 'x')
+        if collide_with_walls(self, self.game.all_space, 'y'):
+            self.jumping = False
         self.rect.center = self.hit_rect.center
         if self.jumping:
             self.peak = min(getattr(self, "peak", 0), self.pos.y)   # track the highest point
@@ -183,6 +187,20 @@ class Wall (Sprite): #defines class wall
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image.fill(BROWN)
+        self.rect = self.image.get_rect()
+        self.vx,self.vy = 0,0
+        self.x = x*TILESIZE
+        self.y = y*TILESIZE
+        self.rect.x = self.x 
+        self.rect.y = self.y
+
+class Space (Sprite): #defines class wall
+    def __init__(self,game,x,y): #attributes to the wall
+        self.groups = game.all_sprites, game.all_space
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image.fill(CYAN)
         self.rect = self.image.get_rect()
         self.vx,self.vy = 0,0
         self.x = x*TILESIZE
@@ -247,7 +265,7 @@ class Checkpoint (Sprite): #defines class wall
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(BLUE)
+        self.image.fill(CYAN)
         self.rect = self.image.get_rect()
         self.vx,self.vy = 0,0
         self.x = x*TILESIZE
