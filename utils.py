@@ -42,12 +42,3 @@ class Timer: #function as the time particles appear on screen
         self.event_time = floor((pg.time.get_ticks())/1000)
     def get_delta(self):
         return floor((pg.time.get_ticks())/1000) - self.event_time
-    
-    #     self.current_time = 0
-    #     self.delta = 0
-    # def ticking(self):
-    #     self.current_time = floor((pg.time.get_ticks())/1000)
-    #     self.delta = self.current_time - self.event_time
-    # def start(self):
-    #     self.start_time = pg.time.get_ticks()
-    

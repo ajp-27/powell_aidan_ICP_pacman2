@@ -1,24 +1,8 @@
 #This code was created by Aidan Powell
 #Code is inspired by game dev Chris Bradfield who was inspired by notch
 
+#Sources: CS2GO, Chatgpt
 ''''''
-#Why are we making game a class? --> So we can store and organize all the objects in that class
-#Why is it capitalized
-#What is init?
-#What is pass?
-
-
-#Data types: boolean, JSON, strings, 
-#Input (events): Keyboard, mouse, right click, voice, 
-# power button, eye tracking, camera, gyroscoping, electrostatic, location, volume, 
-# microphone
-
-#Process: cursor position, position of the player, score, enemy position, velocity, 
-#aim in a FPS, 
-
-#Output: Graphics, sound, haptics (vibration of the controller)
-
-
 #GOALS: Reach checkpoints
 
 #RULES: gravity, acceleration, dying
@@ -100,7 +84,6 @@ class Game: #defining the class game
         self.all_particles = pg.sprite.Group()
         self.all_lava = pg.sprite.Group()
         self.all_checkpoints = pg.sprite.Group()
-        self.all_big = pg.sprite.Group()
         self.all_space = pg.sprite.Group()
     
 
@@ -116,18 +99,14 @@ class Game: #defining the class game
                     Lava(self,col,row)
                 if tile == 'F':
                     Checkpoint(self,col,row)
-                if tile == 'B':
-                    Big(self, col, row)
                 if tile == 'S':
                     Space(self,col, row)
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == 'P':
                     self.player = player(self,col, row)
-       # pg.mixer.music.load(path.join(self.snd_dir, "audio_Juhani Junkala_Stage 1.ogg"))
-        #pg.mixer.music.play(loops=-1) 
 
-    def next_level(self):
+    def next_level(self): #Method used to move from one map to the next
         self.level += 1
         if self.level >= len(self.levels):
             self.level = 0          
@@ -168,7 +147,7 @@ class Game: #defining the class game
         text_rect.midtop = (x,y)
         self.screen.blit(text_surface, text_rect)
 
-    def update(self):
+    def update(self): #updates the game from user input
         self.all_sprites.update()
         if pg.sprite.spritecollide(self.player, self.all_checkpoints, True):
             self.next_level()
@@ -182,22 +161,21 @@ class Game: #defining the class game
         self.draw_text(self.level_text[self.level], 28, BLACK, WIDTH / 2, HEIGHT / 8)
         pg.display.flip()
 
-    def show_start_screen(self):
-        # add music for start screen here...
+    def show_start_screen(self): #start screen for the game
         self.screen.fill(BLACK)
-        self.draw_text("THE BEST GAME EVAH!", 48, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("Parkour Ninja Master", 48, WHITE, WIDTH/2, HEIGHT/2)
         self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
         pg.display.flip()
         self.wait_for_key()
 
-    def show_go_screen(self):
+    def show_go_screen(self): #Death screen whenever the player dies
         self.screen.fill(BLACK)
         self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
         self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
         pg.display.flip()
         self.wait_for_key()
 
-    def wait_for_key(self):
+    def wait_for_key(self): #this block of code determines when to change from start/death screen to the actual gameplay
         pg.event.wait()
         waiting = True
         while waiting:
@@ -209,9 +187,9 @@ class Game: #defining the class game
                 if event.type == pg.KEYUP:
                     waiting = False
 
-    def quit(self):
+    def quit(self): #When closing the game
         pg.quit()
-        # sys.exit()
+        
 
 if __name__=="__main__":
     g= Game() #instantiated the Game Class (Called for the game class)

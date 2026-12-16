@@ -36,7 +36,7 @@ def collide_with_walls(sprite, group, dir): #defines what happens when player co
             if sprite.vel.y > 0:
             #reposition the sprite/player to the top side of the wall
                 sprite.pos.y = hits[0].rect.top - sprite.hit_rect.height / 2
-            elif sprite.vel.y < 0:    # rising: bump head on the lowest tile touched
+            elif sprite.vel.y < 0:  
                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2
             sprite.vel.y = 0
             sprite.hit_rect.centery = sprite.pos.y
@@ -132,11 +132,8 @@ class player (Sprite): #creating the class player
         if self.vel.y == 0:
             hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
             if hits:
-                self.jumping = False
-                
-                
-
-    
+                self.jumping = False            
+            
     def update(self): #makes changes to the player when running the code
         self.animate()
         self.is_jumping()
@@ -150,10 +147,8 @@ class player (Sprite): #creating the class player
             self.vel.x = 0
         if abs(self.vel.y) < 0.1:
             self.vel.y = 0
-        # self.rect.center = self.pos
+       
         self.pos += self.vel + 0.5 * self.acc
-        # self.pos += self.vel * self.game.dt + 0.5 * self.acc
-        # self.pos += self.vel * self.game.dt
         hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
         if hits: #coins
             for i in range(25):
@@ -209,8 +204,8 @@ class Space (Sprite): #defines class wall
         self.rect.y = self.y
         
 
-class Lava (Sprite): #defines class wall
-    def __init__(self,game,x,y): #attributes to the wall
+class Lava (Sprite): #defines class lava
+    def __init__(self,game,x,y): #attributes to the lava
         self.groups = game.all_sprites, game.all_lava
         Sprite.__init__(self, self.groups)
         self.game = game
@@ -251,7 +246,7 @@ class Lava (Sprite): #defines class wall
                             self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
                     ]
 
-    def update(self):
+    def update(self): #makes any changes to the game whenever user interacts with lava
         hits = pg.sprite.spritecollide(self, self.game.all_player, True)
         if hits:
             for i in range(25):
@@ -259,8 +254,8 @@ class Lava (Sprite): #defines class wall
             self.game.pp += 1
             self.game.deaths +=1
 
-class Checkpoint (Sprite): #defines class wall
-    def __init__(self,game,x,y): #attributes to the wall
+class Checkpoint (Sprite): #defines class checkpoint
+    def __init__(self,game,x,y): #attributes to the checkpoint
         self.groups = game.all_sprites, game.all_checkpoints
         Sprite.__init__(self, self.groups)
         self.game = game
@@ -291,7 +286,7 @@ class Particle (Sprite): #defines the class particles
         print(self.pos.y)
         print(str(len(self.game.all_particles)))
 
-    def update(self): #makes changes to the wall when running the code
+    def update(self): #makes changes to the particles when running the code
 
         self.pos += self.vel * self.speed * self.game.dt
         if self.countdown.get_delta() > 2:
@@ -308,9 +303,7 @@ class Coin(Sprite): #defines coin collectable
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
         pg.draw.circle(self.image, GOLD, (TILESIZE/2, TILESIZE/2), TILESIZE/2)
-        # pg.draw.ellipse(self.image, GOLD, (TILESIZE/2, TILESIZE/2), TILESIZE/2)
         self.image.set_colorkey(BLACK)
-        # self.image.fill(GOLD)
         self.rect = self.image.get_rect()
         self.vel = vec(0,0) 
         self.pos = vec(x,y) * TILESIZE
@@ -375,97 +368,8 @@ class Mob (Sprite): #defines mob sprite
         else:
             self.dir = "left"
 
-
-
     def update(self): #makes changes to the mob when running the code
         self.animate()
-        self.acc = vec(0,PLAYER_GRAV)
-        self.behavior()
-        
-        self.acc.x += self.vel.x * PLAYER_FRICTION
-        self.acc.y += self.vel.y * PLAYER_FRICTION
-        self.vel += self.acc
-        # self.rect.center = self.pos
-        self.pos += self.vel + 0.5 * self.acc
-
-        hits = pg.sprite.spritecollide(self, self.game.all_player, True)
-        if hits:
-            for i in range(25):
-                p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
-            self.game.pp += 1
-            self.game.deaths +=1
-
-
-        self.hit_rect.centerx = self.pos.x
-        if collide_with_walls(self,self.game.all_walls, 'x'):
-            self.speed *=-1
-        self.hit_rect.centery = self.pos.y
-        collide_with_walls(self, self.game.all_walls, 'y')
-        
-
-        self.rect.center = self.hit_rect.center
-
-
-
-class Big (Sprite): #defines mob sprite
-    def __init__(self,game,x,y): #adds attributes to the mob
-        self.groups = game.all_sprites, game.all_big
-        Sprite.__init__(self, self.groups)
-        self.game = game
-        self.image = pg.Surface((500, 500))
-        self.image.fill(RED)
-        self.rect = self.image.get_rect()
-        self.speed = 2
-        self.vel = vec(0,0)
-        self.acc = vec(0,0)
-        self.x = x*500
-        self.y = y*500
-        self.rect.x = self.x
-        self.rect.y = self.y
-        self.last_update = 0 
-        self.current_frame = 0
-        self.hit_rect = self.rect.copy()  
-        self.cofric = -0.1
-        self.dir = "none"
-        self.hit_wall = False
-        self.pos = vec(x * TILESIZE + 250, y * TILESIZE - 250 + TILESIZE)
-
-    # def load_images(self):
-    #     self.idle_frames = [self.spritesheet.get_image(64,0,TILESIZE, TILESIZE),
-    #                         self.spritesheet.get_image(96,0,TILESIZE, TILESIZE)
-    #                             ]
-    #     self.run_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE), 
-    #                        self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
-    #                             ]    
-
-    # def animate(self): #animating mob
-    #          # use the time element to get now
-    #         now = pg.time.get_ticks()
-    #         if self.dir == "none":
-    #             if now - self.last_update > 350:
-    #                 self.last_update = now
-    #                 self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
-    #                 bottom = self.rect.bottom
-    #                 self.image = self.idle_frames[self.current_frame]
-    #                 self.image.set_colorkey(BLACK)
-    #                 self.rect = self.image.get_rect()
-    #                 self.rect.bottom = bottom
-    #         elif self.dir == "right":
-    #             pass
-
-    #uses autpcomplete by creating a chase method using pos vectors and obj as a parameter
-    
-    def behavior(self): #sets up the path mobs have to follow
-        self.vel.x = self.speed 
-        if self.speed == 2:
-            self.dir = "left"
-        else:
-            self.dir = "Right"
-
-
-
-    def update(self): #makes changes to the mob when running the code
-        # self.animate()
         self.acc = vec(0,PLAYER_GRAV)
         self.behavior()
         
