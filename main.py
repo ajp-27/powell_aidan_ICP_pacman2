@@ -159,15 +159,15 @@ class Game: #defining the class game
     def draw(self): #writes in text in the game
         #The order matters: The bottom layers of the game are the ones that need to be drawn first
         #Last(text) should be on top of everything
-        self.screen.fill(CYAN)
+        self.screen.fill(GRAY)
         self.all_sprites.draw(self.screen)
-        self.draw_text(f"Deaths: {self.deaths}", 34, BLACK, WIDTH/2, HEIGHT/12)
-        self.draw_text(self.level_text[self.level], 28, BLACK, WIDTH / 2, HEIGHT / 8)
+        self.draw_text(f"Deaths: {self.deaths}", 34, WHITE, WIDTH/2, HEIGHT/12)
+        self.draw_text(self.level_text[self.level], 28, WHITE, WIDTH / 2, HEIGHT / 8)
         pg.display.flip()
 
     def show_start_screen(self): #start screen for the game
         self.screen.fill(BLACK)
-        self.draw_text("Parkour Ninja Master", 48, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("Parkour Master", 48, WHITE, WIDTH/2, HEIGHT/2)
         self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
         pg.display.flip()
         self.wait_for_key()
@@ -179,7 +179,7 @@ class Game: #defining the class game
         pg.display.flip()
         self.wait_for_key()
 
-    def show_win_screen(self):
+    def show_win_screen(self): #win screen when beating the game
         self.screen.fill(BLACK)
         self.draw_text("YOU WIN!", 100, WHITE, WIDTH / 2, HEIGHT / 2)
         self.draw_text(f"Deaths: {self.deaths}", 48, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
@@ -207,7 +207,7 @@ if __name__=="__main__":
 
 g.show_start_screen()
 
-while True: #calls the new() and run()
+while True: #calls the g.show_start_screen, new(), run(), g.won, g.show_go_screen
     g.new() 
     g.run()   
     if g.won:

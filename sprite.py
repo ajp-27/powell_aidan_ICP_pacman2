@@ -182,6 +182,9 @@ class Wall (Sprite): #defines class wall
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image.fill(BROWN)
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "Wall.png"))
+        self.load_images()
+        self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE) 
         self.rect = self.image.get_rect()
         self.vx,self.vy = 0,0
         self.x = x*TILESIZE
@@ -189,13 +192,18 @@ class Wall (Sprite): #defines class wall
         self.rect.x = self.x 
         self.rect.y = self.y
 
+    def load_images(self): #moves from one image of player to another image of the player continuously
+                self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
+                                    self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
+                                        ]
+
 class Space (Sprite): #defines class wall
     def __init__(self,game,x,y): #attributes to the wall
         self.groups = game.all_sprites, game.all_space
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(CYAN)
+        self.image.fill(GRAY)
         self.rect = self.image.get_rect()
         self.vx,self.vy = 0,0
         self.x = x*TILESIZE
@@ -222,6 +230,8 @@ class Lava (Sprite): #defines class lava
         self.rect.x = self.x 
         self.rect.y = self.y
         self.dir = "none"
+
+
 
     def animate(self): #animates the sprite player
                 # use the time element to get now
@@ -260,7 +270,7 @@ class Checkpoint (Sprite): #defines class checkpoint
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(CYAN)
+        self.image.fill(GRAY)
         self.rect = self.image.get_rect()
         self.vx,self.vy = 0,0
         self.x = x*TILESIZE
