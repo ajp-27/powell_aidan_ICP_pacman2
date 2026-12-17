@@ -37,13 +37,15 @@ class Game: #defining the class game
           self.deaths = 0
           self.pp = 0
           self.level = 0
-          self.levels = ["level1.txt", "level2.txt", "level3.txt", "level4.txt"]
+          self.levels = ["level1.txt", "level2.txt", "level3.txt", "level4.txt","level5.txt"]
           self.level_text = [
             "Level 1: Use arrow keys or WASD to move",
             "Level 2: Avoid the Lava & Mobs",
             "Level 3: LEAP OF FAITH",
-            "Level 4: Raining Mobs"
+            "Level 4: Raining Mobs",
+            "Level 5: Reach the last checkpoint"
             ]
+          self.won = False
 
     def load_data(self): #makes images, sounds, text, file handling available
         self.game_dir = path.dirname(__file__)
@@ -109,7 +111,9 @@ class Game: #defining the class game
     def next_level(self): #Method used to move from one map to the next
         self.level += 1
         if self.level >= len(self.levels):
-            self.level = 0          
+            self.level = 0
+            self.won = True
+            self.playing = False          
         self.new()  
 
     def run(self): #CORE of the game loop 
@@ -140,7 +144,7 @@ class Game: #defining the class game
                 self.pp+= 1
                     
     def draw_text(self, text, size, color, x,y): #handles text to the game 
-        font_name = pg.font.match_font('FreeSans')
+        font_name = pg.font.match_font('Sans')
         font = pg.font.Font(font_name, size)
         text_surface = font.render(text, True, color)
         text_rect = text_surface.get_rect()
@@ -175,6 +179,13 @@ class Game: #defining the class game
         pg.display.flip()
         self.wait_for_key()
 
+    def show_win_screen(self):
+        self.screen.fill(BLACK)
+        self.draw_text("YOU WIN!", 100, WHITE, WIDTH / 2, HEIGHT / 2)
+        self.draw_text(f"Deaths: {self.deaths}", 48, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+        pg.display.flip()
+        self.wait_for_key()
+
     def wait_for_key(self): #this block of code determines when to change from start/death screen to the actual gameplay
         pg.event.wait()
         waiting = True
@@ -199,4 +210,8 @@ g.show_start_screen()
 while True: #calls the new() and run()
     g.new() 
     g.run()   
-    g.show_go_screen()
+    if g.won:
+        g.show_win_screen()
+        g.won = False
+    else:
+        g.show_go_screen()

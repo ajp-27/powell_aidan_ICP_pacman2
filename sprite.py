@@ -356,9 +356,28 @@ class Mob (Sprite): #defines mob sprite
                     self.rect = self.image.get_rect()
                     self.rect.bottom = bottom
             elif self.dir == "right":
-                pass
+                if now - self.last_update > 350:
+                    self.last_update = now
+                    self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                    bottom = self.rect.bottom
+                    center = self.rect.center
+                    self.image = self.idle_frames[self.current_frame]
+                    self.image.set_colorkey(BLACK)
+                    self.rect = self.image.get_rect(center = center)
+                    self.rect.bottom = bottom
+                    
+            elif self.dir == "left":
+                if now - self.last_update > 350:
+                    self.last_update = now
+                    self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                    center = self.rect.center
+                    bottom = self.rect.bottom
+                    self.image = self.idle_frames[self.current_frame]
+                    self.image.set_colorkey(BLACK)
+                    self.rect = self.image.get_rect(center = center)
+                    self.rect.bottom = bottom
 
-    #uses autpcomplete by creating a chase method using pos vectors and obj as a parameter
+ 
     
 
     def behavior(self): #sets up the path mobs have to follow
